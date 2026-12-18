@@ -57,13 +57,15 @@ input[type=number]{width:100%;padding:10px;border:1px solid var(--bd);border-rad
 .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols2{grid-template-columns:300px minmax(0,1fr)}.cols>*,.cols2>*,.g>*,.card{min-width:0}
 @media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}.cols2{grid-template-columns:minmax(0,1fr)}}
 .mh{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);padding:6px 0 8px;margin:-6px 0 4px}.mh h1{margin:0}.cl{padding:11px 16px;font-weight:600;border:1.5px solid var(--bd);min-width:104px}.qrb svg{width:100%;height:auto;display:block}
+#maint{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.sw{min-width:80px;font-size:15px;font-weight:700;padding:14px 10px;border-radius:99px;color:#fff;border:0;flex:none}.sw.son{background:#16a34a}.sw.soff{background:var(--no)}
 .dov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}.dbx{background:var(--card);border-radius:16px;padding:18px;max-width:360px;width:100%;box-shadow:var(--sh)}.dm{font-size:14px;margin-bottom:10px}
 @media print{body{background:#fff;color:#000}body.pm .wrap>:not(#modal){display:none!important}body.pm #modal{position:static;background:none;display:block}body.pm #mp{max-height:none;overflow:visible;padding:0;background:#fff}.noprint,.yn{display:none!important}.pr{display:inline!important;font-weight:700}.pr.no{color:#b91c1c}.it{break-inside:avoid;border-bottom:1px solid #ccc}input{border:0!important;background:#fff!important;padding:0!important;color:#000}}
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c1c1e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Checklist"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 </head><body><div class="wrap" id="wrap">
 
 <div id="login" class="card">
-<h1>Team Checklist</h1><div class="mu">Sign in to see your checklist</div>
+<h1>Team Checklist</h1><div class="mu">Sign in to see your checklist</div><div id="offn" class="hide" style="background:var(--wn);border:1px solid var(--no);border-radius:10px;padding:10px;margin:10px 0;font-size:13px">🚧🏗️ App under construction.<br>Only the admin can log in right now.</div>
 <input type="text" id="u" placeholder="Username" autocapitalize="none">
 <input type="password" id="pw" placeholder="PIN">
 <div id="err"></div>
@@ -77,6 +79,7 @@ input[type=number]{width:100%;padding:10px;border:1px solid var(--bd);border-rad
 </div>
 
 <div id="modal" class="hide" onclick="if(event.target===this)closeM()"><div id="mp"></div></div>
+<div id="maint" class="hide"><div style="font-size:64px;line-height:1.2">🚧🏗️</div><h1 style="font-size:22px;margin:10px 0 6px">App under construction</h1><div class="mu" id="maint_m" style="font-size:14px;max-width:320px">We are updating the app. Please check again later.</div><div class="row" style="max-width:320px;width:100%"><button onclick="location.reload()">Try again</button><button onclick="logout()">Logout</button></div></div>
 
 <script src="fb.js"></script>
 <script>/* QR Code Generator (c) Kazuhiko Arase, MIT licence */
@@ -126,9 +129,9 @@ function login(){var u=document.getElementById("u").value.trim().toLowerCase(),p
  go.catch(function(e){try{sessionStorage.removeItem("ck_ok")}catch(x){}er.textContent=(e.code==="auth/network-request-failed"||e.code==="unavailable")?"No internet connection":"Wrong username or PIN"})}
 function logout(){try{sessionStorage.removeItem("ck_ok")}catch(e){}FB.signOut().then(function(){location.reload()})}
 function stopAll(){UNS.forEach(function(f){f()});UNS=[]}
-function onUser(u){stopAll();if(u){var okk=true;try{okk=sessionStorage.getItem("ck_ok")==="1"}catch(e){}if(!okk){FB.signOut();return}}if(!u){document.getElementById("app").classList.add("hide");document.getElementById("login").classList.remove("hide");return}
+function onUser(u){stopAll();watchStatus();if(u){var okk=true;try{okk=sessionStorage.getItem("ck_ok")==="1"}catch(e){}if(!okk){FB.signOut();return}}if(!u){document.getElementById("app").classList.add("hide");document.getElementById("login").classList.remove("hide");return}
  document.getElementById("login").classList.add("hide");
- if(u.email===ADMIN_EMAIL){cur="admin";startAdmin()}else if((u.email.split("@")[1]||"").indexOf("viewer.")===0){cur=u.email.split("@")[0].split(".")[0];startViewer()}else{cur=u.email.split("@")[0].split(".")[0];startStaff()}}
+ if(u.email===ADMIN_EMAIL){cur="admin";startAdmin()}else if((u.email.split("@")[1]||"").indexOf("viewer.")===0){cur=u.email.split("@")[0].split(".")[0];startViewer()}else{cur=u.email.split("@")[0].split(".")[0];startStaff()}gate()}
 function busy(){var a=document.activeElement;return !!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
 function mhid(){return document.getElementById("modal").classList.contains("hide")}
 function startAdmin(){synced=false;me={name:"Zakariya"};document.getElementById("app").classList.remove("hide");document.getElementById("wrap").classList.add("adm");
@@ -240,7 +243,7 @@ function renderAdmin(){if(atab==="staff")return renderStaff();if(atab==="view"&&
    Object.keys(s.a).forEach(function(i){if(s.a[i]==="Y"){yy++}else{nn++;var t=(s.pts||[])[i]||"Point "+(+i+1);miss[t]=(miss[t]||0)+1}});
    Y+=yy;N+=nn;b.y+=yy;b.n+=nn;var tr=trend[d]=trend[d]||{y:0,n:0};tr.y+=yy;tr.n+=nn;recs.push({k:x.k,u:x.u,r:x.r,d:d,y:yy,n:nn,rv:xr})})});
  var pc=Y+N?Math.round(Y/(Y+N)*100):0;
- var h=atabs()+'<div class="g">'+[["Submissions",sub],["Not submitted today",ns],["Awaiting review",aw],["Overall Yes",pc+"%"],["“No” answers",N],["Open pending",po],["Overdue",'<span style="color:var(--no)">'+ov+'</span>'],["Cleared",cl]].map(function(c){return'<div class="card"><div class="lb">'+c[0]+'</div><div class="big">'+c[1]+'</div></div>'}).join("")+'</div>';
+ var h=atabs()+(VIEW?'':appCard())+'<div class="g">'+[["Submissions",sub],["Not submitted today",ns],["Awaiting review",aw],["Overall Yes",pc+"%"],["“No” answers",N],["Open pending",po],["Overdue",'<span style="color:var(--no)">'+ov+'</span>'],["Cleared",cl]].map(function(c){return'<div class="card"><div class="lb">'+c[0]+'</div><div class="big">'+c[1]+'</div></div>'}).join("")+'</div>';
  var days=[];for(var i=13;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(ymd(d))}
  h+='<div class="cols"><div class="card"><h2>Yes % – last 14 days</h2><div class="tr">'+days.map(function(d){var t=trend[d],p=t&&t.y+t.n?Math.round(t.y/(t.y+t.n)*100):0;return'<div title="'+d+'">'+(t?p:'')+'<i style="height:'+p+'%"></i>'+d.slice(8)+'</div>'}).join("")+'</div></div>';
  var mm=Object.keys(miss).sort(function(a,b){return miss[b]-miss[a]}).slice(0,6);
@@ -352,6 +355,15 @@ function qrCard(){var u=appUrl();if(!/^https?:/.test(u))return'<div class="card"
 function qrDl(){var u=appUrl(),q=qrcode(0,"M");q.addData(u);q.make();var n=q.getModuleCount(),m=4,c=12,s=(n+2*m)*c,cv=document.createElement("canvas");cv.width=cv.height=s;var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,s,s);x.fillStyle="#000";for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*c,(r+m)*c,c,c);
  var a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="team-checklist-qr.png";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
 function qrShare(){var u=appUrl();if(navigator.share){navigator.share({title:"Team Checklist",text:"Open this link and install the Team Checklist app:",url:u}).catch(function(){});return}try{navigator.clipboard.writeText(u);alert("Link copied")}catch(e){alert(u)}}
+var APP_ON=true,APP_MSG="",SUN=null;
+function watchStatus(){if(SUN){try{SUN()}catch(e){}SUN=null}SUN=FB.listen("meta/status",function(d){if(d===undefined)return;APP_ON=!(d&&d.on===false);APP_MSG=(d&&d.msg)||"";gate();if(cur==="admin"&&!busy()&&mhid())renderAdmin()})}
+function gate(){var blocked=!APP_ON&&!!cur&&cur!=="admin",m=document.getElementById("maint"),n=document.getElementById("offn");
+ if(m){document.getElementById("maint_m").textContent=APP_MSG||"We are updating the app. Please check again later.";m.classList[blocked?"remove":"add"]("hide")}
+ if(n)n.classList[(!APP_ON&&!cur)?"remove":"add"]("hide")}
+function appCard(){var on=APP_ON;return'<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;'+(on?'':'border-color:var(--no);')+'"><div style="flex:1;min-width:0"><b>📱 App for the team</b><div class="mu">'+(on?'ON: everyone can use the app.':'OFF: staff and viewers see “App under construction” 🚧🏗️')+'</div><input type="text" id="app_m" placeholder="Note shown to staff (optional)" value="'+esc(APP_MSG)+'" onchange="appNote(this)" style="margin-top:8px"></div><button class="sw '+(on?'son':'soff')+'" onclick="appToggle()">'+(on?'ON':'OFF')+'</button></div>'}
+function appToggle(){if(APP_ON)ask("Turn the app OFF? Staff and viewers will see “App under construction” until you turn it ON again. You can still log in as admin.",function(){appSet(false)});else appSet(true)}
+function appSet(v){APP_ON=v;var m=document.getElementById("app_m");if(m)APP_MSG=m.value.trim();FB.set("meta/status",{on:v,msg:APP_MSG,at:new Date().toISOString()}).catch(function(e){alert("Could not save: "+(e.code||e.message))});gate();renderAdmin()}
+function appNote(el){APP_MSG=el.value.trim();FB.set("meta/status",{on:APP_ON,msg:APP_MSG,at:new Date().toISOString()}).catch(function(){})}
 function togSS(){mut(function(s){s.ssAccess=(s.ssAccess===false)})}
 function togWO(i){mut(function(s){s.wo=s.wo||[];var k=s.wo.indexOf(i);if(k>=0)s.wo.splice(k,1);else s.wo.push(i)})}
 function mut(fn){var s=STAFF.find(function(x){return x.id===sel});if(s){fn(s,STAFF);saveStaff(s)}renderAdmin()}
